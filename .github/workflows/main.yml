@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生作业提交系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            min-height: 300px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-box {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+        }
+
+        .result-box h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .result-content {
+            white-space: pre-wrap;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            color: #dc3545;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .question-info {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 学生作业提交系统</h1>
+        <p class="subtitle">大数据分析作业自动评分</p>
+
+        <div class="info-box">
+            <strong>使用说明：</strong>
+            <br>1. 填写你的学号和姓名
+            <br>2. 选择题目编号
+            <br>3. 粘贴你的Python代码
+            <br>4. 点击"提交作业"按钮
+            <br>5. 等待智能体自动评分
+        </div>
+
+        <div class="form-group">
+            <label for="studentId">学号</label>
+            <input type="text" id="studentId" placeholder="请输入学号，例如：2004001" value="2004001">
+        </div>
+
+        <div class="form-group">
+            <label for="studentName">姓名</label>
+            <input type="text" id="studentName" placeholder="请输入姓名" value="张三">
+        </div>
+
+        <div class="form-group">
+            <label for="questionCode">题目编号</label>
+            <select id="questionCode">
+                <option value="QC001">QC001 - 处理缺失值</option>
+                <option value="QC002">QC002 - 异常值检测与处理</option>
+                <option value="QC003">QC003 - 数据类型转换</option>
+                <option value="QS001">QS001 - 描述性统计分析</option>
+                <option value="QS002">QS002 - 相关性分析</option>
+                <option value="QS003">QS003 - 分组聚合分析</option>
+                <option value="QS004">QS004 - 假设检验</option>
+                <option value="QM001">QM001 - 线性回归模型</option>
+                <option value="QM002">QM002 - K-Means聚类分析</option>
+                <option value="QM003">QM003 - 分类模型评估</option>
+            </select>
+        </div>
+
+        <div class="question-info" id="questionInfo">
+            <strong>QC001 - 处理缺失值</strong>
+            <br>要求：实现 fill_missing 或 fill_missing_values 函数，填充DataFrame中的缺失值
+        </div>
+
+        <div class="form-group">
+            <label for="codeContent">Python代码</label>
+            <textarea id="codeContent" placeholder="请粘贴你的Python代码...">import pandas as pd
+
+def fill_missing(df):
+    """填充DataFrame中的缺失值"""
+    # 确保输入是DataFrame
+    if not isinstance(df, pd.DataFrame):
+        try:
+            df = pd.DataFrame(df)
+        except:
+            return df
+    
+    df_copy = df.copy()
+    
+    # 遍历所有列
+    for col in df_copy.columns:
+        # 计算缺失值比例
+        missing_ratio = df_copy[col].isna().sum() / len(df_copy)
+        
+        # 如果缺失值超过50%，删除该列
+        if missing_ratio > 0.5:
+            df_copy = df_copy.drop(columns=[col])
+            continue
+        
+        # 根据数据类型填充
+        if pd.api.types.is_numeric_dtype(df_copy[col]):
+            # 数值类型：使用均值填充
+            mean_val = df_copy[col].mean()
+            if pd.notna(mean_val):
+                df_copy[col] = df_copy[col].fillna(mean_val)
+        else:
+            # 字符串类型：使用众数填充
+            mode_val = df_copy[col].mode()
+            if len(mode_val) > 0:
+                df_copy[col] = df_copy[col].fillna(mode_val[0])
+    
+    return df_copy</textarea>
+        </div>
+
+        <button class="submit-btn" onclick="submitHomework()">🚀 提交作业</button>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>智能体正在评分中，请稍候...</p>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="result-box" id="result">
+            <h3>📊 评分结果</h3>
+            <div class="result-content" id="resultContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "https://my8wzd5trt.coze.site/stream_run";
+        const API_TOKEN = "eyJhbGciOiJSUzI1NiIsImtpZCI6ImRjNGFjMjMzLTcxNjQtNGYxMy1hYjM3LWIyNTE0ODMwZTM1NSJ9.eyJpc3MiOiJodHRwczovL2FwaS5jb3plLmNuIiwiYXVkIjpbIkVqamNYUTBEV0p6Ym9OSXNydFBNWHdoZUlWN2swaGV1Il0sImV4cCI6ODIxMDI2Njg3Njc5OSwiaWF0IjoxNzcxNDg3MTIzLCJzdWIiOiJzcGlmZmU6Ly9hcGkuY296ZS5jbi93b3JrbG9hZF9pZGVudGl0eS9pZDo3NjA4Mzg3NjU2MzA0NTU4MTIyIiwic3JjIjoiaW5ib3VuZF9hdXRoX2FjY2Vzc190b2tlbl9pZDo3NjA4NDc5MjYyMTQ3ODcwNzcxIn0.CHKb9gQwLoUx82u6v_eWYJxkkHw6Slh1GTl6y7ShnmenwPDJZ9QlEJtIaC_s7cH0aWqKVVXWPxCTKIftEpI9x-kRAU6yN0qjEjoJ3b7rsu8N7hhlKRiYiQW4F_w0euzvvrDth9Izopp-_t_at_CZX2Jhj9D4xuK6AX6AiuxYQQIUe4qkhz8IYtGIPdEOVpSuYkfjPPVs9I7_lQoqTbQdxoOunhSyAPpa13Cqp0po4SaZl9cNLpZy5vAJUeMD_n7CrFgRua4sB4jUXc7YjnhQpKsYoNre7SRc5gqoRHTEJdeBpKyQsWGTMJgQIZLrWN7jt6VwRT8-Yxn_bNvhqAVRmQ";
+
+        const questionDescriptions = {
+            "QC001": "QC001 - 处理缺失值<br>要求：实现 fill_missing 或 fill_missing_values 函数，填充DataFrame中的缺失值",
+            "QC002": "QC002 - 异常值检测与处理<br>要求：实现 handle_outliers_iqr 函数，使用IQR方法检测和处理异常值",
+            "QC003": "QC003 - 数据类型转换<br>要求：实现 auto_convert_dtypes 函数，自动转换数据类型",
+            "QS001": "QS001 - 描述性统计分析<br>要求：实现 descriptive_stats 函数，计算描述性统计量",
+            "QS002": "QS002 - 相关性分析<br>要求：实现 correlation_analysis 函数，分析特征相关性",
+            "QS003": "QS003 - 分组聚合分析<br>要求：实现 groupby_analysis 函数，进行分组统计",
+            "QS004": "QS004 - 假设检验<br>要求：实现 hypothesis_test 函数，执行统计假设检验",
+            "QM001": "QM001 - 线性回归模型<br>要求：实现 linear_regression_model 函数，构建线性回归模型",
+            "QM002": "QM002 - K-Means聚类分析<br>要求：实现 kmeans_clustering 函数，执行K-Means聚类",
+            "QM003": "QM003 - 分类模型评估<br>要求：实现 classification_model 函数，构建和评估分类模型"
+        };
+
+        // 更新题目信息
+        document.getElementById('questionCode').addEventListener('change', function() {
+            const questionCode = this.value;
+            document.getElementById('questionInfo').innerHTML = questionDescriptions[questionCode];
+        });
+
+        async function submitHomework() {
+            const studentId = document.getElementById('studentId').value.trim();
+            const studentName = document.getElementById('studentName').value.trim();
+            const questionCode = document.getElementById('questionCode').value;
+            const codeContent = document.getElementById('codeContent').value.trim();
+
+            // 验证输入
+            if (!studentId || !studentName || !codeContent) {
+                showError("请填写完整的学号、姓名和代码！");
+                return;
+            }
+
+            // 显示加载状态
+            showLoading(true);
+            hideError();
+            hideResult();
+
+            const message = `我是学生${studentName}，学号${studentId}。我要提交${questionCode}题的作业，代码是：\n\n\`\`\`python\n${codeContent}\n\`\`\`\n\n请帮我评分。`;
+
+            const payload = {
+                content: {
+                    query: {
+                        prompt: [{
+                            type: "text",
+                            content: {
+                                text: message
+                            }
+                        }]
+                    }
+                },
+                type: "query",
+                session_id: `student-${studentId}-${questionCode}-${Date.now()}`
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${API_TOKEN}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let fullAnswer = "";
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    const chunk = decoder.decode(value);
+                    const lines = chunk.split('\n');
+
+                    for (const line of lines) {
+                        if (line.startsWith('data:')) {
+                            const dataText = line.substring(5).trim();
+                            try {
+                                const parsed = JSON.parse(dataText);
+                                const answer = parsed.content?.answer;
+                                if (answer) {
+                                    fullAnswer += answer;
+                                }
+                            } catch (e) {
+                                // 忽略解析错误
+                            }
+                        }
+                    }
+                }
+
+                // 显示结果
+                showResult(fullAnswer);
+
+            } catch (error) {
+                showError(`提交失败：${error.message}`);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('show', show);
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('show');
+        }
+
+        function hideError() {
+            document.getElementById('error').classList.remove('show');
+        }
+
+        function showResult(content) {
+            document.getElementById('resultContent').textContent = content;
+            document.getElementById('result').classList.add('show');
+        }
+
+        function hideResult() {
+            document.getElementById('result').classList.remove('show');
+        }
+    </script>
+</body>
+</html>
